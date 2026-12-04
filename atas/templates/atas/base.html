@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <title>{% block titulo %}{% endblock %} - BVapp Atas</title>
+</head>
+<body>
+  {% if request.session.usuario %}
+  <nav>
+    <a href="{% url 'lista' %}">Atas</a> |
+    <a href="{% url 'nova' %}">Nova ata</a> |
+    {{ request.session.usuario.nome }} ({{ request.session.usuario.perfil }})
+  </nav>
+  {% endif %}
+  {% for mensagem in messages %}<p role="status">{{ mensagem }}</p>{% endfor %}
+
+  {% block conteudo %}{% endblock %}
+</body>
+</html>

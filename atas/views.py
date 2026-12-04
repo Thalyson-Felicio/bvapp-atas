@@ -6,6 +6,7 @@ Autoria:
 """
 
 from datetime import date, datetime
+from functools import wraps
 
 from django.contrib import messages
 from django.shortcuts import redirect, render
@@ -15,6 +16,16 @@ from atas import repositorio
 TIPOS = ["Ordinária", "Extraordinária"]
 STATUS = ["Rascunho", "Oficializada"]
 PERFIS = ["Editor", "Leitor"]
+
+
+def exige_usuario(view):
+    """Redireciona para a página de entrada quando ninguém entrou no sistema."""
+    @wraps(view)
+    def verificar(request, *args, **kwargs):
+        if "usuario" not in request.session:
+            return redirect("entrar")
+        return view(request, *args, **kwargs)
+    return verificar
 
 
 def entrar(request):
@@ -35,9 +46,8 @@ def _data(texto):
         return None
 
 
+@exige_usuario
 def lista(request):
-    if "usuario" not in request.session:
-        return redirect("entrar")
     filtro = {
         "tipo": request.GET.get("tipo", ""),
         "data_inicial": request.GET.get("data_inicial", ""),
@@ -51,7 +61,7 @@ def lista(request):
     for ata in atas:
         ata["data"] = date.fromisoformat(ata["data_criacao"]).strftime("%d/%m/%Y")
     return render(request, "atas/lista.html", {
-        "atas": atas, "filtro": filtro, "tipos": TIPOS, "usuario": request.session["usuario"],
+        "atas": atas, "filtro": filtro, "tipos": TIPOS,
     })
 
 
@@ -61,9 +71,8 @@ def _dados_do_formulario(request):
     return dados, valido
 
 
+@exige_usuario
 def nova(request):
-    if "usuario" not in request.session:
-        return redirect("entrar")
     dados = {"titulo": "", "tipo": "", "conteudo": "", "status": "Rascunho"}
     if request.method == "POST":
         dados, valido = _dados_do_formulario(request)
@@ -76,9 +85,8 @@ def nova(request):
     })
 
 
+@exige_usuario
 def editar(request, ata_id):
-    if "usuario" not in request.session:
-        return redirect("entrar")
     ata = repositorio.buscar(ata_id)
     if request.method == "POST":
         dados, valido = _dados_do_formulario(request)
@@ -92,9 +100,8 @@ def editar(request, ata_id):
     })
 
 
+@exige_usuario
 def excluir(request, ata_id):
-    if "usuario" not in request.session:
-        return redirect("entrar")
     if request.method == "POST":
         repositorio.excluir(ata_id)
         messages.success(request, "Ata excluída com sucesso.")

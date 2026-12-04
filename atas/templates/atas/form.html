@@ -1,15 +1,8 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-  <meta charset="utf-8">
-  <title>{{ titulo_pagina }} - BVapp Atas</title>
-</head>
-<body>
-  <nav>
-    <a href="{% url 'lista' %}">Atas</a> |
-    <a href="{% url 'nova' %}">Nova ata</a>
-  </nav>
+{% extends "atas/base.html" %}
 
+{% block titulo %}{{ titulo_pagina }}{% endblock %}
+
+{% block conteudo %}
   <h1>{{ titulo_pagina }}</h1>
 
   <form method="post">
@@ -36,5 +29,4 @@
     </p>
     <button type="submit">Salvar</button>
   </form>
-</body>
-</html>
+{% endblock %}

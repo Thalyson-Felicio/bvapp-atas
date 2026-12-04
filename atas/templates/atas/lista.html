@@ -1,17 +1,8 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-  <meta charset="utf-8">
-  <title>Atas - BVapp Atas</title>
-</head>
-<body>
-  <nav>
-    <a href="{% url 'lista' %}">Atas</a> |
-    <a href="{% url 'nova' %}">Nova ata</a> |
-    {{ usuario.nome }} ({{ usuario.perfil }})
-  </nav>
-  {% for mensagem in messages %}<p role="status">{{ mensagem }}</p>{% endfor %}
+{% extends "atas/base.html" %}
 
+{% block titulo %}Atas{% endblock %}
+
+{% block conteudo %}
   <h1>Atas</h1>
 
   <form method="get">
@@ -53,5 +44,4 @@
       {% endfor %}
     </tbody>
   </table>
-</body>
-</html>
+{% endblock %}
