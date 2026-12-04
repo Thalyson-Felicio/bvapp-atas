@@ -13,10 +13,11 @@ from django.http import HttpResponseForbidden
 from django.shortcuts import redirect, render
 
 from atas import repositorio
+from atas.context_processors import EDITOR, LEITOR
 
 TIPOS = ["Ordinária", "Extraordinária"]
 STATUS = [repositorio.RASCUNHO, repositorio.OFICIALIZADA]
-PERFIS = ["Editor", "Leitor"]
+PERFIS = [EDITOR, LEITOR]
 
 
 def exige_usuario(view):
@@ -34,7 +35,7 @@ def exige_editor(mensagem):
     def decorador(view):
         @wraps(view)
         def verificar(request, *args, **kwargs):
-            if request.session["usuario"]["perfil"] != "Editor":
+            if request.session["usuario"]["perfil"] != EDITOR:
                 return HttpResponseForbidden(mensagem)
             return view(request, *args, **kwargs)
         return verificar

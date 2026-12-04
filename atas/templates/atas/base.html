@@ -5,11 +5,11 @@
   <title>{% block titulo %}{% endblock %} - BVapp Atas</title>
 </head>
 <body>
-  {% if request.session.usuario %}
+  {% if usuario %}
   <nav>
     <a href="{% url 'lista' %}">Atas</a> |
-    {% if request.session.usuario.perfil == "Editor" %}<a href="{% url 'nova' %}">Nova ata</a> |{% endif %}
-    {{ request.session.usuario.nome }} ({{ request.session.usuario.perfil }})
+    {% if pode_editar %}<a href="{% url 'nova' %}">Nova ata</a> |{% endif %}
+    {{ usuario.nome }} ({{ usuario.perfil }})
   </nav>
   {% endif %}
   {% for mensagem in messages %}<p role="status">{{ mensagem }}</p>{% endfor %}

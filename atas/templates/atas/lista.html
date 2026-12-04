@@ -35,7 +35,7 @@
         <td>{{ ata.tipo }}</td>
         <td>{{ ata.status }}</td>
         <td>
-          {% if request.session.usuario.perfil == "Editor" %}
+          {% if pode_editar %}
           <a href="{% url 'editar' ata.id %}">Editar</a>
           {% if ata.status == "Rascunho" %}
           <form method="post" action="{% url 'excluir' ata.id %}" onsubmit="return confirm('Deseja realmente excluir esta ata?');">
