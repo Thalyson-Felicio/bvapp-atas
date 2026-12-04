@@ -5,7 +5,7 @@ Autoria:
 - Thalyson Felicio de Moura
 """
 
-from datetime import date, datetime
+from datetime import datetime
 from functools import wraps
 
 from django.contrib import messages
@@ -14,7 +14,7 @@ from django.shortcuts import redirect, render
 from atas import repositorio
 
 TIPOS = ["Ordinária", "Extraordinária"]
-STATUS = ["Rascunho", "Oficializada"]
+STATUS = [repositorio.RASCUNHO, repositorio.OFICIALIZADA]
 PERFIS = ["Editor", "Leitor"]
 
 
@@ -61,7 +61,7 @@ def lista(request):
         status=filtro["status"],
     )
     for ata in atas:
-        ata["data"] = date.fromisoformat(ata["data_criacao"]).strftime("%d/%m/%Y")
+        ata["data"] = repositorio.data_criacao(ata).strftime("%d/%m/%Y")
     return render(request, "atas/lista.html", {
         "atas": atas, "filtro": filtro, "tipos": TIPOS,
     })

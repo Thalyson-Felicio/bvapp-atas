@@ -10,6 +10,10 @@ from datetime import date
 
 from django.conf import settings
 
+RASCUNHO = "Rascunho"
+OFICIALIZADA = "Oficializada"
+ARQUIVADA = "Arquivada"
+
 
 def _ler():
     arquivo = settings.ATAS_ARQUIVO
@@ -30,14 +34,18 @@ def listar(tipo=None, data_inicial=None, data_final=None, status=None):
         atas = [a for a in atas if a["status"] == status]
     else:
         # Listagem padrão: Atas arquivadas não aparecem (RN03).
-        atas = [a for a in atas if a["status"] != "Arquivada"]
+        atas = [a for a in atas if a["status"] != ARQUIVADA]
     if tipo:
         atas = [a for a in atas if a["tipo"] == tipo]
     if data_inicial:
-        atas = [a for a in atas if date.fromisoformat(a["data_criacao"]) >= data_inicial]
+        atas = [a for a in atas if data_criacao(a) >= data_inicial]
     if data_final:
-        atas = [a for a in atas if date.fromisoformat(a["data_criacao"]) <= data_final]
+        atas = [a for a in atas if data_criacao(a) <= data_final]
     return atas
+
+
+def data_criacao(ata):
+    return date.fromisoformat(ata["data_criacao"])
 
 
 def buscar(ata_id):
@@ -75,8 +83,8 @@ def arquivar(ata_id):
     """Arquiva a Ata oficializada, alterando somente o status (RN02)."""
     dados = _ler()
     for ata in dados["atas"]:
-        if ata["id"] == ata_id and ata["status"] == "Oficializada":
-            ata["status"] = "Arquivada"
+        if ata["id"] == ata_id and ata["status"] == OFICIALIZADA:
+            ata["status"] = ARQUIVADA
             _gravar(dados)
             return True
     return False
