@@ -27,6 +27,9 @@ class ArquivoTemporarioMixin:
         ajuste.enable()
         self.addCleanup(ajuste.disable)
 
+    def entrar(self, perfil="Editor"):
+        self.client.post("/entrar/", {"nome": "Maria Souza", "perfil": perfil})
+
 
 # ----------------------------------------------------------------------
 # CT-25296-01 - Manter ata
@@ -85,9 +88,6 @@ class RepositorioManterAtaTest(ArquivoTemporarioMixin, SimpleTestCase):
 
 
 class ViewsManterAtaTest(ArquivoTemporarioMixin, SimpleTestCase):
-
-    def entrar(self, perfil="Editor"):
-        self.client.post("/entrar/", {"nome": "Maria Souza", "perfil": perfil})
 
     def test_listagem_exige_entrada(self):
         resposta = self.client.get("/atas/")
@@ -185,7 +185,7 @@ class ViewsArquivarAtaTest(ArquivoTemporarioMixin, SimpleTestCase):
 
     def setUp(self):
         super().setUp()
-        self.client.post("/entrar/", {"nome": "Maria Souza", "perfil": "Editor"})
+        self.entrar()
 
     def test_arquivar_redireciona_com_mensagem(self):
         repositorio.criar("Ata 1", "Ordinária", "Pauta", "Oficializada")
@@ -230,7 +230,7 @@ class ViewsImpedirExclusaoTest(ArquivoTemporarioMixin, SimpleTestCase):
 
     def setUp(self):
         super().setUp()
-        self.client.post("/entrar/", {"nome": "Maria Souza", "perfil": "Editor"})
+        self.entrar()
 
     def test_excluir_ata_oficializada_retorna_403(self):
         repositorio.criar("Ata 1", "Ordinária", "Pauta", "Oficializada")
