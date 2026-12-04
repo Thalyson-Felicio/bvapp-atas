@@ -9,6 +9,7 @@ from datetime import datetime
 from functools import wraps
 
 from django.contrib import messages
+from django.http import HttpResponseForbidden
 from django.shortcuts import redirect, render
 
 from atas import repositorio
@@ -105,7 +106,8 @@ def editar(request, ata_id):
 @exige_usuario
 def excluir(request, ata_id):
     if request.method == "POST":
-        repositorio.excluir(ata_id)
+        if not repositorio.excluir(ata_id):
+            return HttpResponseForbidden("Atas oficializadas não podem ser excluídas.")
         messages.success(request, "Ata excluída com sucesso.")
     return redirect("lista")
 

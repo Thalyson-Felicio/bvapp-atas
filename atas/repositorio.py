@@ -91,8 +91,9 @@ def arquivar(ata_id):
 
 
 def excluir(ata_id):
+    """Exclui somente a Ata em rascunho; oficializada ou arquivada não (RN05, RN06)."""
     dados = _ler()
-    restantes = [a for a in dados["atas"] if a["id"] != ata_id]
+    restantes = [a for a in dados["atas"] if not (a["id"] == ata_id and a["status"] == RASCUNHO)]
     if len(restantes) == len(dados["atas"]):
         return False
     dados["atas"] = restantes

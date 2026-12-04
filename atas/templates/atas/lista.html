@@ -36,10 +36,12 @@
         <td>{{ ata.status }}</td>
         <td>
           <a href="{% url 'editar' ata.id %}">Editar</a>
+          {% if ata.status == "Rascunho" %}
           <form method="post" action="{% url 'excluir' ata.id %}" onsubmit="return confirm('Deseja realmente excluir esta ata?');">
             {% csrf_token %}
             <button type="submit">Excluir</button>
           </form>
+          {% endif %}
           {% if ata.status == "Oficializada" %}
           <form method="post" action="{% url 'arquivar' ata.id %}">
             {% csrf_token %}
