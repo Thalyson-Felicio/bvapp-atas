@@ -8,7 +8,7 @@
   {% if request.session.usuario %}
   <nav>
     <a href="{% url 'lista' %}">Atas</a> |
-    <a href="{% url 'nova' %}">Nova ata</a> |
+    {% if request.session.usuario.perfil == "Editor" %}<a href="{% url 'nova' %}">Nova ata</a> |{% endif %}
     {{ request.session.usuario.nome }} ({{ request.session.usuario.perfil }})
   </nav>
   {% endif %}

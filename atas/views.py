@@ -29,6 +29,18 @@ def exige_usuario(view):
     return verificar
 
 
+def exige_editor(mensagem):
+    """Recusa a ação (código 403) quando o perfil não é "Editor" (RN01)."""
+    def decorador(view):
+        @wraps(view)
+        def verificar(request, *args, **kwargs):
+            if request.session["usuario"]["perfil"] != "Editor":
+                return HttpResponseForbidden(mensagem)
+            return view(request, *args, **kwargs)
+        return verificar
+    return decorador
+
+
 def entrar(request):
     if request.method == "POST":
         request.session["usuario"] = {
@@ -75,6 +87,7 @@ def _dados_do_formulario(request):
 
 
 @exige_usuario
+@exige_editor("Você não tem permissão para editar atas.")
 def nova(request):
     dados = {"titulo": "", "tipo": "", "conteudo": "", "status": "Rascunho"}
     if request.method == "POST":
@@ -89,6 +102,7 @@ def nova(request):
 
 
 @exige_usuario
+@exige_editor("Você não tem permissão para editar atas.")
 def editar(request, ata_id):
     ata = repositorio.buscar(ata_id)
     if request.method == "POST":
@@ -104,6 +118,7 @@ def editar(request, ata_id):
 
 
 @exige_usuario
+@exige_editor("Você não tem permissão para excluir atas.")
 def excluir(request, ata_id):
     if request.method == "POST":
         if not repositorio.excluir(ata_id):
@@ -113,6 +128,7 @@ def excluir(request, ata_id):
 
 
 @exige_usuario
+@exige_editor("Você não tem permissão para arquivar atas.")
 def arquivar(request, ata_id):
     if request.method == "POST" and repositorio.arquivar(ata_id):
         messages.success(request, "Ata arquivada com sucesso.")
