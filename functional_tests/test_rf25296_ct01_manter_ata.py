@@ -137,7 +137,7 @@ class ManterAtaTest(AtasFunctionalTest):
         self.wait.until(EC.alert_is_present()).accept()
 
         # O sistema exclui a Ata e exibe a mensagem "Ata excluída com sucesso.".
-        self.assertEqual(self._find("mensagem").text, "Ata excluída com sucesso.")
+        self._esperar_mensagem("Ata excluída com sucesso.")
 
         # O ator verifica que a Ata não está mais na listagem.
         self.assertNotIn("Ata CT-25296-01", self._find("lista_atas").text)

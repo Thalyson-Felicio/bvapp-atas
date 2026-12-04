@@ -1,8 +1,8 @@
-"""Rotas do projeto.
+"""Rotas do projeto."""
+from django.urls import include, path
+from django.views.generic import RedirectView
 
-Nenhuma rota foi definida: a atividade não exige implementação. As rotas de
-listagem, arquivamento e exclusão de Atas serão definidas quando o
-comportamento for desenvolvido.
-"""
-
-urlpatterns = []
+urlpatterns = [
+    path("", RedirectView.as_view(url="/atas/")),
+    path("", include("atas.urls")),
+]

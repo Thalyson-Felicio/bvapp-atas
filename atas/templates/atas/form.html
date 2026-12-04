@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <title>{{ titulo_pagina }} - BVapp Atas</title>
+</head>
+<body>
+  <nav>
+    <a href="{% url 'lista' %}">Atas</a> |
+    <a href="{% url 'nova' %}">Nova ata</a>
+  </nav>
+
+  <h1>{{ titulo_pagina }}</h1>
+
+  <form method="post">
+    {% csrf_token %}
+    <p>
+      <label for="id_titulo">Título</label>
+      <input type="text" id="id_titulo" name="titulo" value="{{ ata.titulo }}" required>
+    </p>
+    <p>
+      <label for="id_tipo">Tipo de assembleia</label>
+      <select id="id_tipo" name="tipo">
+        {% for tipo in tipos %}<option {% if tipo == ata.tipo %}selected{% endif %}>{{ tipo }}</option>{% endfor %}
+      </select>
+    </p>
+    <p>
+      <label for="id_conteudo">Conteúdo</label>
+      <textarea id="id_conteudo" name="conteudo" rows="5" required>{{ ata.conteudo }}</textarea>
+    </p>
+    <p>
+      <label for="id_status">Status</label>
+      <select id="id_status" name="status">
+        {% for opcao in status %}<option {% if opcao == ata.status %}selected{% endif %}>{{ opcao }}</option>{% endfor %}
+      </select>
+    </p>
+    <button type="submit">Salvar</button>
+  </form>
+</body>
+</html>

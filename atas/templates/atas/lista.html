@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <title>Atas - BVapp Atas</title>
+</head>
+<body>
+  <nav>
+    <a href="{% url 'lista' %}">Atas</a> |
+    <a href="{% url 'nova' %}">Nova ata</a> |
+    {{ usuario.nome }} ({{ usuario.perfil }})
+  </nav>
+  {% for mensagem in messages %}<p role="status">{{ mensagem }}</p>{% endfor %}
+
+  <h1>Atas</h1>
+
+  <form method="get">
+    <label for="id_filtro_tipo">Tipo</label>
+    <select id="id_filtro_tipo" name="tipo">
+      <option value="">Todos</option>
+      {% for tipo in tipos %}<option {% if tipo == filtro.tipo %}selected{% endif %}>{{ tipo }}</option>{% endfor %}
+    </select>
+    <label for="id_data_inicial">Data inicial</label>
+    <input type="text" id="id_data_inicial" name="data_inicial" placeholder="dd/mm/aaaa" value="{{ filtro.data_inicial }}">
+    <label for="id_data_final">Data final</label>
+    <input type="text" id="id_data_final" name="data_final" placeholder="dd/mm/aaaa" value="{{ filtro.data_final }}">
+    <label for="id_filtro_status">Status</label>
+    <select id="id_filtro_status" name="status">
+      <option value="">Ativas</option>
+    </select>
+    <button type="submit">Filtrar</button>
+  </form>
+
+  <table id="lista-atas">
+    <thead>
+      <tr><th>Título</th><th>Data de criação</th><th>Tipo de assembleia</th><th>Status</th><th>Opções</th></tr>
+    </thead>
+    <tbody>
+      {% for ata in atas %}
+      <tr>
+        <td>{{ ata.titulo }}</td>
+        <td>{{ ata.data }}</td>
+        <td>{{ ata.tipo }}</td>
+        <td>{{ ata.status }}</td>
+        <td>
+          <a href="{% url 'editar' ata.id %}">Editar</a>
+          <form method="post" action="{% url 'excluir' ata.id %}" onsubmit="return confirm('Deseja realmente excluir esta ata?');">
+            {% csrf_token %}
+            <button type="submit">Excluir</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>

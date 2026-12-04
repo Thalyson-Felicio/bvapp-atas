@@ -115,6 +115,10 @@ class AtasFunctionalTest(StaticLiveServerTestCase):
         element.clear()
         element.send_keys(value)
 
+    def _esperar_mensagem(self, texto: str) -> None:
+        """Espera a nova página exibir a mensagem (evita ler a página anterior)."""
+        self.wait.until(EC.text_to_be_present_in_element(LOCATORS["mensagem"], texto))
+
     def _select(self, key: str, value: str) -> None:
         Select(self._find(key)).select_by_visible_text(value)
 

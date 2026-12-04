@@ -1,0 +1,76 @@
+"""
+Leitura e gravação das Atas em um arquivo JSON (sem banco de dados).
+
+Autoria:
+- Thalyson Felicio de Moura
+"""
+
+import json
+from datetime import date
+
+from django.conf import settings
+
+
+def _ler():
+    arquivo = settings.ATAS_ARQUIVO
+    if not arquivo.exists():
+        return {"atas": []}
+    return json.loads(arquivo.read_text(encoding="utf-8"))
+
+
+def _gravar(dados):
+    arquivo = settings.ATAS_ARQUIVO
+    arquivo.parent.mkdir(parents=True, exist_ok=True)
+    arquivo.write_text(json.dumps(dados, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def listar(tipo=None, data_inicial=None, data_final=None):
+    atas = _ler()["atas"]
+    if tipo:
+        atas = [a for a in atas if a["tipo"] == tipo]
+    if data_inicial:
+        atas = [a for a in atas if date.fromisoformat(a["data_criacao"]) >= data_inicial]
+    if data_final:
+        atas = [a for a in atas if date.fromisoformat(a["data_criacao"]) <= data_final]
+    return atas
+
+
+def buscar(ata_id):
+    for ata in _ler()["atas"]:
+        if ata["id"] == ata_id:
+            return ata
+    return None
+
+
+def criar(titulo, tipo, conteudo, status):
+    dados = _ler()
+    novo_id = max([a["id"] for a in dados["atas"]], default=0) + 1
+    ata = {
+        "id": novo_id,
+        "titulo": titulo,
+        "tipo": tipo,
+        "conteudo": conteudo,
+        "status": status,
+        "data_criacao": date.today().isoformat(),
+    }
+    dados["atas"].append(ata)
+    _gravar(dados)
+    return ata
+
+
+def atualizar(ata_id, titulo, tipo, conteudo, status):
+    dados = _ler()
+    for ata in dados["atas"]:
+        if ata["id"] == ata_id:
+            ata.update(titulo=titulo, tipo=tipo, conteudo=conteudo, status=status)
+    _gravar(dados)
+
+
+def excluir(ata_id):
+    dados = _ler()
+    restantes = [a for a in dados["atas"] if a["id"] != ata_id]
+    if len(restantes) == len(dados["atas"]):
+        return False
+    dados["atas"] = restantes
+    _gravar(dados)
+    return True
