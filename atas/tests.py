@@ -279,3 +279,53 @@ class ViewsPerfilLeitorTest(ArquivoTemporarioMixin, SimpleTestCase):
         self.assertContains(resposta, "Ata 1")
         for opcao in ("Arquivar", "Editar", "Excluir", "Nova ata"):
             self.assertNotContains(resposta, opcao)
+
+
+# ----------------------------------------------------------------------
+# CT-25296-05 - Registrar arquivamento na auditoria
+# ----------------------------------------------------------------------
+
+
+class RepositorioAuditoriaTest(ArquivoTemporarioMixin, SimpleTestCase):
+
+    def test_registrar_auditoria(self):
+        repositorio.registrar_auditoria("Maria Souza", "Arquivamento", "Ata 1")
+
+        registro = repositorio.listar_auditoria()[0]
+        self.assertEqual(registro["usuario"], "Maria Souza")
+        self.assertEqual(registro["acao"], "Arquivamento")
+        self.assertEqual(registro["ata"], "Ata 1")
+        self.assertTrue(registro["data_hora"])
+
+
+class ViewsAuditoriaTest(ArquivoTemporarioMixin, SimpleTestCase):
+
+    def setUp(self):
+        super().setUp()
+        self.entrar()
+
+    def test_arquivar_registra_na_auditoria(self):
+        repositorio.criar("Ata 1", "Ordinária", "Pauta", "Oficializada")
+
+        self.client.post("/atas/1/arquivar/")
+
+        registros = repositorio.listar_auditoria()
+        self.assertEqual(len(registros), 1)
+        self.assertEqual(registros[0]["usuario"], "Maria Souza")
+        self.assertEqual(registros[0]["ata"], "Ata 1")
+
+    def test_arquivamento_recusado_nao_registra(self):
+        repositorio.criar("Ata 1", "Ordinária", "Pauta", "Rascunho")
+
+        self.client.post("/atas/1/arquivar/")
+
+        self.assertEqual(repositorio.listar_auditoria(), [])
+
+    def test_pagina_de_auditoria(self):
+        repositorio.registrar_auditoria("Maria Souza", "Arquivamento", "Ata 1")
+
+        resposta = self.client.get("/atas/auditoria/")
+
+        self.assertContains(resposta, "<h1>Auditoria</h1>", html=True)
+        self.assertContains(resposta, "Maria Souza")
+        self.assertContains(resposta, "Arquivamento")
