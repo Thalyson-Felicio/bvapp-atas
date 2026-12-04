@@ -51,11 +51,15 @@ def data_criacao(ata):
     return date.fromisoformat(ata["data_criacao"])
 
 
-def buscar(ata_id):
-    for ata in _ler()["atas"]:
+def _encontrar(dados, ata_id):
+    for ata in dados["atas"]:
         if ata["id"] == ata_id:
             return ata
     return None
+
+
+def buscar(ata_id):
+    return _encontrar(_ler(), ata_id)
 
 
 def criar(titulo, tipo, conteudo, status):
@@ -76,21 +80,21 @@ def criar(titulo, tipo, conteudo, status):
 
 def atualizar(ata_id, titulo, tipo, conteudo, status):
     dados = _ler()
-    for ata in dados["atas"]:
-        if ata["id"] == ata_id:
-            ata.update(titulo=titulo, tipo=tipo, conteudo=conteudo, status=status)
-    _gravar(dados)
+    ata = _encontrar(dados, ata_id)
+    if ata:
+        ata.update(titulo=titulo, tipo=tipo, conteudo=conteudo, status=status)
+        _gravar(dados)
 
 
 def arquivar(ata_id):
     """Arquiva a Ata oficializada, alterando somente o status (RN02)."""
     dados = _ler()
-    for ata in dados["atas"]:
-        if ata["id"] == ata_id and ata["status"] == OFICIALIZADA:
-            ata["status"] = ARQUIVADA
-            _gravar(dados)
-            return True
-    return False
+    ata = _encontrar(dados, ata_id)
+    if not ata or ata["status"] != OFICIALIZADA:
+        return False
+    ata["status"] = ARQUIVADA
+    _gravar(dados)
+    return True
 
 
 def excluir(ata_id):
