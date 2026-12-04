@@ -132,5 +132,12 @@ def excluir(request, ata_id):
 @exige_editor("Você não tem permissão para arquivar atas.")
 def arquivar(request, ata_id):
     if request.method == "POST" and repositorio.arquivar(ata_id):
+        ata = repositorio.buscar(ata_id)
+        repositorio.registrar_auditoria(request.session["usuario"]["nome"], "Arquivamento", ata["titulo"])
         messages.success(request, "Ata arquivada com sucesso.")
     return redirect("lista")
+
+
+@exige_usuario
+def auditoria(request):
+    return render(request, "atas/auditoria.html", {"registros": repositorio.listar_auditoria()})

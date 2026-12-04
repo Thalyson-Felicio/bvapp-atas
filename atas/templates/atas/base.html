@@ -9,6 +9,7 @@
   <nav>
     <a href="{% url 'lista' %}">Atas</a> |
     {% if pode_editar %}<a href="{% url 'nova' %}">Nova ata</a> |{% endif %}
+    <a href="{% url 'auditoria' %}">Auditoria</a> |
     {{ usuario.nome }} ({{ usuario.perfil }})
   </nav>
   {% endif %}

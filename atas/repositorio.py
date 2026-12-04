@@ -9,6 +9,7 @@ import json
 from datetime import date
 
 from django.conf import settings
+from django.utils import timezone
 
 RASCUNHO = "Rascunho"
 OFICIALIZADA = "Oficializada"
@@ -18,8 +19,10 @@ ARQUIVADA = "Arquivada"
 def _ler():
     arquivo = settings.ATAS_ARQUIVO
     if not arquivo.exists():
-        return {"atas": []}
-    return json.loads(arquivo.read_text(encoding="utf-8"))
+        return {"atas": [], "auditoria": []}
+    dados = json.loads(arquivo.read_text(encoding="utf-8"))
+    dados.setdefault("auditoria", [])
+    return dados
 
 
 def _gravar(dados):
@@ -99,3 +102,19 @@ def excluir(ata_id):
     dados["atas"] = restantes
     _gravar(dados)
     return True
+
+
+def registrar_auditoria(usuario, acao, ata):
+    """Registra uma ação na auditoria (RN07, RF-25310)."""
+    dados = _ler()
+    dados["auditoria"].append({
+        "usuario": usuario,
+        "data_hora": timezone.localtime().strftime("%d/%m/%Y %H:%M:%S"),
+        "acao": acao,
+        "ata": ata,
+    })
+    _gravar(dados)
+
+
+def listar_auditoria():
+    return _ler()["auditoria"]
