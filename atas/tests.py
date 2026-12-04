@@ -246,3 +246,36 @@ class ViewsImpedirExclusaoTest(ArquivoTemporarioMixin, SimpleTestCase):
         resposta = self.client.get("/atas/")
 
         self.assertNotContains(resposta, "Excluir")
+
+
+# ----------------------------------------------------------------------
+# CT-25296-04 - Impedir arquivamento sem permissão
+# ----------------------------------------------------------------------
+
+
+class ViewsPerfilLeitorTest(ArquivoTemporarioMixin, SimpleTestCase):
+
+    def setUp(self):
+        super().setUp()
+        repositorio.criar("Ata 1", "Ordinária", "Pauta", "Oficializada")
+        self.entrar(perfil="Leitor")
+
+    def test_leitor_nao_arquiva(self):
+        resposta = self.client.post("/atas/1/arquivar/")
+
+        self.assertContains(resposta, "Você não tem permissão para arquivar atas.", status_code=403)
+        self.assertEqual(repositorio.buscar(1)["status"], "Oficializada")
+
+    def test_leitor_nao_cadastra_nem_edita(self):
+        dados = {"titulo": "Ata 2", "tipo": "Ordinária", "conteudo": "Pauta", "status": "Rascunho"}
+
+        self.assertEqual(self.client.post("/atas/nova/", dados).status_code, 403)
+        self.assertEqual(self.client.post("/atas/1/editar/", dados).status_code, 403)
+        self.assertEqual(repositorio.buscar(1)["titulo"], "Ata 1")
+
+    def test_listagem_do_leitor_sem_opcoes_de_edicao(self):
+        resposta = self.client.get("/atas/")
+
+        self.assertContains(resposta, "Ata 1")
+        for opcao in ("Arquivar", "Editar", "Excluir", "Nova ata"):
+            self.assertNotContains(resposta, opcao)
