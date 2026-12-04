@@ -52,11 +52,13 @@ def lista(request):
         "tipo": request.GET.get("tipo", ""),
         "data_inicial": request.GET.get("data_inicial", ""),
         "data_final": request.GET.get("data_final", ""),
+        "status": request.GET.get("status", ""),
     }
     atas = repositorio.listar(
         tipo=filtro["tipo"],
         data_inicial=_data(filtro["data_inicial"]),
         data_final=_data(filtro["data_final"]),
+        status=filtro["status"],
     )
     for ata in atas:
         ata["data"] = date.fromisoformat(ata["data_criacao"]).strftime("%d/%m/%Y")
@@ -105,4 +107,11 @@ def excluir(request, ata_id):
     if request.method == "POST":
         repositorio.excluir(ata_id)
         messages.success(request, "Ata excluída com sucesso.")
+    return redirect("lista")
+
+
+@exige_usuario
+def arquivar(request, ata_id):
+    if request.method == "POST" and repositorio.arquivar(ata_id):
+        messages.success(request, "Ata arquivada com sucesso.")
     return redirect("lista")

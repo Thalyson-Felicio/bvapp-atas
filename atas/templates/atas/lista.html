@@ -18,6 +18,7 @@
     <label for="id_filtro_status">Status</label>
     <select id="id_filtro_status" name="status">
       <option value="">Ativas</option>
+      <option {% if filtro.status == "Arquivada" %}selected{% endif %}>Arquivada</option>
     </select>
     <button type="submit">Filtrar</button>
   </form>
@@ -39,6 +40,12 @@
             {% csrf_token %}
             <button type="submit">Excluir</button>
           </form>
+          {% if ata.status == "Oficializada" %}
+          <form method="post" action="{% url 'arquivar' ata.id %}">
+            {% csrf_token %}
+            <button type="submit">Arquivar</button>
+          </form>
+          {% endif %}
         </td>
       </tr>
       {% endfor %}

@@ -24,8 +24,13 @@ def _gravar(dados):
     arquivo.write_text(json.dumps(dados, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def listar(tipo=None, data_inicial=None, data_final=None):
+def listar(tipo=None, data_inicial=None, data_final=None, status=None):
     atas = _ler()["atas"]
+    if status:
+        atas = [a for a in atas if a["status"] == status]
+    else:
+        # Listagem padrão: Atas arquivadas não aparecem (RN03).
+        atas = [a for a in atas if a["status"] != "Arquivada"]
     if tipo:
         atas = [a for a in atas if a["tipo"] == tipo]
     if data_inicial:
@@ -64,6 +69,17 @@ def atualizar(ata_id, titulo, tipo, conteudo, status):
         if ata["id"] == ata_id:
             ata.update(titulo=titulo, tipo=tipo, conteudo=conteudo, status=status)
     _gravar(dados)
+
+
+def arquivar(ata_id):
+    """Arquiva a Ata oficializada, alterando somente o status (RN02)."""
+    dados = _ler()
+    for ata in dados["atas"]:
+        if ata["id"] == ata_id and ata["status"] == "Oficializada":
+            ata["status"] = "Arquivada"
+            _gravar(dados)
+            return True
+    return False
 
 
 def excluir(ata_id):
