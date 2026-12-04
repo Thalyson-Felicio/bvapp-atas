@@ -29,49 +29,61 @@ Resultados esperados:
 - A Ata continua existindo, com o mesmo status.
 '''
 
-# 🟢 [FP] - FLUXO PRINCIPAL: OPÇÃO DE EXCLUIR NÃO EXIBIDA
-# ---------------------------------------------------------------
+from functional_tests.base import AtasFunctionalTest
 
-# O ator acessa a listagem de Atas.
-
-# O sistema exibe a Ata "Ata CT-25296-03" com status "Oficializada".
-
-# O ator verifica que não existe a opção "Excluir" na linha dessa Ata.
-# [RN1]
+# A Ata do cenário é a primeira cadastrada no arquivo temporário do teste.
+EXCLUIR_ATA = "/atas/1/excluir/"
 
 
-# 🟠 [A1] - EXCLUSÃO POR REQUISIÇÃO DIRETA
-# ---------------------------------------------------------------
+class ImpedirExclusaoAtaOficializadaTest(AtasFunctionalTest):
+    """Testes funcionais do cenário CT-25296-03 - Impedir exclusão de ata oficializada."""
 
-# Sem usar as telas, o ator envia ao sistema uma requisição de exclusão da
-# Ata "Ata CT-25296-03".
+    def setUp(self) -> None:
+        super().setUp()
+        # Pré-condição: o ator entrou como "Editor" e existe a Ata oficializada.
+        self._entrar(perfil="Editor")
+        self._cadastrar_ata("Ata CT-25296-03", tipo="Ordinária", status="Oficializada")
 
-# O sistema recusa a requisição (código 403) e informa
-# "Atas oficializadas não podem ser excluídas.". [RN1]
+    def test_fp_opcao_excluir_nao_exibida(self) -> None:
+        """🟢 [FP] - FLUXO PRINCIPAL: A opção "Excluir" não aparece para a ata oficializada."""
+        # O ator acessa a listagem de Atas.
+        self._abrir("listar")
 
-# O ator acessa a listagem e verifica que a Ata continua lá, com status
-# "Oficializada".
+        # O sistema exibe a Ata "Ata CT-25296-03" com status "Oficializada".
+        self.assertIn("Oficializada", self._linha("Ata CT-25296-03").text)
 
+        # O ator verifica que não existe a opção "Excluir" na linha dessa Ata.
+        self.assertNotIn("Excluir", self._botoes_da_linha("Ata CT-25296-03"))
 
-# 🟠 [A2] - EXCLUSÃO DE ATA ARQUIVADA
-# ---------------------------------------------------------------
+    def test_a1_exclusao_por_requisicao_direta(self) -> None:
+        """🟠 [A1] - EXCLUSÃO POR REQUISIÇÃO DIRETA: O sistema recusa e a ata continua existindo."""
+        # Sem usar as telas, o ator envia ao sistema uma requisição de exclusão.
+        codigo, texto = self._requisicao_direta(EXCLUIR_ATA)
 
-# O ator arquiva a Ata "Ata CT-25296-03" (conforme CT-25296-02).
+        # O sistema recusa a requisição (código 403) e informa
+        # "Atas oficializadas não podem ser excluídas.".
+        self.assertEqual(codigo, 403)
+        self.assertIn("Atas oficializadas não podem ser excluídas.", texto)
 
-# O ator envia ao sistema uma requisição de exclusão dessa Ata.
+        # O ator acessa a listagem e verifica que a Ata continua lá, com status "Oficializada".
+        self._abrir("listar")
+        self.assertIn("Oficializada", self._linha("Ata CT-25296-03").text)
 
-# O sistema recusa a requisição (código 403). [RN2]
+    def test_a2_exclusao_de_ata_arquivada(self) -> None:
+        """🟠 [A2] - EXCLUSÃO DE ATA ARQUIVADA: A proteção continua depois do arquivamento."""
+        # O ator arquiva a Ata "Ata CT-25296-03" (conforme CT-25296-02).
+        self._arquivar("Ata CT-25296-03")
 
-# Com o filtro de status "Arquivada", a Ata continua sendo exibida.
+        # O ator envia ao sistema uma requisição de exclusão dessa Ata.
+        codigo, _ = self._requisicao_direta(EXCLUIR_ATA)
 
+        # O sistema recusa a requisição (código 403).
+        self.assertEqual(codigo, 403)
 
-# 🟣 [RN1] ATA OFICIALIZADA NÃO PODE SER EXCLUÍDA
-# ---------------------------------------------------------------
+        # Com o filtro de status "Arquivada", a Ata continua sendo exibida.
+        self._abrir("listar")
+        self._filtrar(status="Arquivada")
+        self.assertIn("Arquivada", self._linha("Ata CT-25296-03").text)
 
-# Nenhum usuário pode excluir uma Ata com status "Oficializada", por
-# nenhum meio (interface ou requisição direta).
-
-# 🟣 [RN2] PROTEÇÃO CONTINUA APÓS O ARQUIVAMENTO (P)
-# ---------------------------------------------------------------
-
-# Uma Ata arquivada também não pode ser excluída. Proposta para a Q04.
+    # 🟣 [RN1] ATA OFICIALIZADA NÃO PODE SER EXCLUÍDA - verificado em [FP] e [A1].
+    # 🟣 [RN2] PROTEÇÃO CONTINUA APÓS O ARQUIVAMENTO (P) - verificado em [A2].

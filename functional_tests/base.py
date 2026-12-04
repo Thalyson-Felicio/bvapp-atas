@@ -152,6 +152,18 @@ class AtasFunctionalTest(StaticLiveServerTestCase):
         self._linha(titulo).find_element(By.XPATH, ".//button[.='Arquivar']").click()
         self._esperar_mensagem("Ata arquivada com sucesso.")
 
+    def _requisicao_direta(self, caminho: str) -> list:
+        """Envia um POST ao sistema sem usar as telas. Retorna [código, texto]."""
+        return self.driver.execute_async_script(
+            """
+            const [url, terminar] = arguments;
+            const token = document.cookie.split("; ").find(c => c.startsWith("csrftoken=")).split("=")[1];
+            fetch(url, {method: "POST", headers: {"X-CSRFToken": token}})
+                .then(resposta => resposta.text().then(texto => terminar([resposta.status, texto])));
+            """,
+            f"{self.live_server_url}{caminho}",
+        )
+
     def _filtrar(self, tipo: str = "Todos", data_inicial: str = "", data_final: str = "", status: str = "Ativas") -> None:
         self._select("filtro_tipo", tipo)
         self._fill_text("filtro_data_inicial", data_inicial)
