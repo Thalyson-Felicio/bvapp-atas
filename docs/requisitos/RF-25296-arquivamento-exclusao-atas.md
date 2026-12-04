@@ -103,6 +103,7 @@ de modo que elas permaneçam no sistema.
 | RN05 | Uma Ata com status "Oficializada" não pode ser excluída definitivamente por nenhum usuário, por nenhum meio (interface ou requisição direta ao sistema). | R | CA 25361; US 25364 ("qualquer tentativa") |
 | RN06 | A proibição de RN05 continua valendo depois que uma Ata oficializada é arquivada. | **P** | Resolve PR10. Ver Q04 |
 | RN07 | Todo arquivamento deve ser registrado no log de auditoria, com nome do usuário responsável, data/hora, ação realizada e Ata afetada. | D | CA 25408; CA 25409 (RF-25310) |
+| RN08 | Uma Ata com status "Rascunho" pode ser excluída definitivamente pelo usuário com permissão para editar Atas, após confirmação. | **P** | Resolve PR12. Ver Q02 |
 
 ### 3.2 Critérios de aceitação corrigidos
 
@@ -174,18 +175,35 @@ correspondente.
 | ID | Questão | Por que é necessária | Itens afetados |
 |---|---|---|---|
 | Q01 | Como uma Ata passa a ter o status "Oficializada"? Quais são todos os status possíveis de uma Ata e quais transições são permitidas? | Sem isso não é possível preparar, de forma repetível, uma Ata oficializada para os testes. | RN05, CA01, US 25363, US 25364 |
-| Q02 | Atas que **não** estão oficializadas podem ser excluídas definitivamente? Se sim, em quais status, por quem e com qual confirmação? | O título da Feature fala em "Exclusão", mas nenhuma regra a descreve. | Feature 25296; CT-25296-12 |
+| Q02 | Atas que **não** estão oficializadas podem ser excluídas definitivamente? Se sim, em quais status, por quem e com qual confirmação? | O título da Feature fala em "Exclusão", mas nenhuma regra a descreve. | Feature 25296; CT-25296-01 |
 | Q03 | Quais Atas podem ser arquivadas: somente as oficializadas (título da US 25363) ou qualquer Ata (CA 25362)? | Define as pré-condições do arquivamento. | CA02, US 25363 |
-| Q04 | A proibição de exclusão continua valendo depois que uma Ata oficializada é arquivada? (RN06 proposta) | Resolve a lacuna lógica PR10. | RN06; CT-25296-11 |
+| Q04 | A proibição de exclusão continua valendo depois que uma Ata oficializada é arquivada? (RN06 proposta) | Resolve a lacuna lógica PR10. | RN06; CT-25296-03 |
 | Q05 | O arquivamento pode ser desfeito (desarquivar)? Se sim, para qual status a Ata volta e quem pode fazer isso? | Não há regra; não foi criado cenário para isso. | Feature 25296 |
 | Q06 | O sistema deve pedir confirmação antes de arquivar? | Define um passo do fluxo principal. | US 25363; CT-25296-02 |
-| Q07 | Para o usuário sem permissão de editar Atas, a opção de arquivar deve ficar oculta (como faz a US 25360 para edição) ou ser exibida e recusada? | Define o resultado observável de CA05. | CA05; CT-25296-09 |
-| Q08 | Para uma Ata oficializada, a opção de excluir deve ficar oculta na interface ou ser exibida e recusada? | Define o resultado observável de CA01 na interface. | CA01; CT-25296-07 |
-| Q09 | Quais são os textos das mensagens de sucesso do arquivamento e de recusa da exclusão? | Mensagens não podem ser inventadas nos resultados esperados. | CA07; CT-25296-02, 07 |
-| Q10 | Uma Ata arquivada pode ter seus detalhes visualizados, ser exportada em PDF (CA 25351) ou editada (RF-25295)? | Define o que é possível fazer com a Ata depois de arquivada. | CT-25296-06 |
+| Q07 | Para o usuário sem permissão de editar Atas, a opção de arquivar deve ficar oculta (como faz a US 25360 para edição) ou ser exibida e recusada? | Define o resultado observável de CA05. | CA05; CT-25296-04 |
+| Q08 | Para uma Ata oficializada, a opção de excluir deve ficar oculta na interface ou ser exibida e recusada? | Define o resultado observável de CA01 na interface. | CA01; CT-25296-03 |
+| Q09 | Quais são os textos das mensagens de sucesso do arquivamento e de recusa da exclusão? | Mensagens não podem ser inventadas nos resultados esperados. | CA07; CT-25296-01 a 04 |
+| Q10 | Uma Ata arquivada pode ter seus detalhes visualizados, ser exportada em PDF (CA 25351) ou editada (RF-25295)? | Define o que é possível fazer com a Ata depois de arquivada. | CT-25296-02 |
 | Q11 | A autorização é por perfil (Diretoria/Administrador, CA 25355) ou por permissão ("visualizar e editar Atas", US 25363)? Consultar arquivadas exige só permissão de visualizar? | Define os atores dos cenários. | RN01, CA05, US 25296-N1 |
 | Q12 | O filtro de status "Arquivada" será incluído em RF-25294? Ele pode ser combinado com os filtros de período e de tipo? | A busca avançada não existe em RF-25294 (PR07). | CA04; RF-25294 |
-| Q13 | Com o filtro "Arquivada" selecionado, a listagem mostra somente as Atas arquivadas ou também as demais? | Define o resultado esperado da consulta. | CA04; CT-25296-05 |
+| Q13 | Com o filtro "Arquivada" selecionado, a listagem mostra somente as Atas arquivadas ou também as demais? | Define o resultado esperado da consulta. | CA04; CT-25296-02 |
+
+### 5.1 Respostas propostas adotadas no mini projeto
+
+Para o sistema de demonstração funcionar, algumas questões receberam uma resposta **proposta (P)**. Elas
+continuam pendentes de validação com os stakeholders.
+
+| Questão | Resposta adotada (P) |
+|---|---|
+| Q01 | Status possíveis: "Rascunho", "Oficializada" e "Arquivada". A Ata é criada como "Rascunho" e passa a "Oficializada" pela edição. |
+| Q02 | Só a Ata em "Rascunho" pode ser excluída, com confirmação (RN08). |
+| Q03 | Só a Ata "Oficializada" pode ser arquivada. |
+| Q04 | A Ata arquivada também não pode ser excluída (RN06). |
+| Q06 | Não há confirmação antes de arquivar. |
+| Q07 / Q08 | A opção que o usuário não pode usar fica oculta, e o sistema também recusa a requisição direta (código 403). |
+| Q09 | Mensagens: "Ata salva com sucesso.", "Ata excluída com sucesso.", "Ata arquivada com sucesso.", "Atas oficializadas não podem ser excluídas." e "Você não tem permissão para arquivar atas.". |
+| Q11 | Dois perfis: "Editor" (visualiza e edita) e "Leitor" (só visualiza). |
+| Q12 / Q13 | A listagem tem filtro de status; com "Arquivada" selecionado, aparecem só as Atas arquivadas. |
 
 ---
 

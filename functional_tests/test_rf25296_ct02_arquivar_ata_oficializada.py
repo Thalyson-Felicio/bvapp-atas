@@ -1,82 +1,84 @@
 '''
 CT-25296-02 - Arquivar ata oficializada
 
-Objetivo: Verificar que um usuário com permissão para visualizar e editar
-Atas consegue arquivar uma Ata oficializada e que o arquivamento altera o
-status da Ata para "Arquivada".
+Objetivo: Verificar que o usuário com permissão para editar Atas consegue
+arquivar uma Ata oficializada, que a Ata arquivada sai da listagem e que ela
+continua disponível pelo filtro de status "Arquivada", com os mesmos dados.
 
 Requisitos:
-- RF-25296 (versão corrigida): CA02; RN01, RN02
+- RF-25296 (versão corrigida): CA02, CA03, CA04; RN01, RN02, RN03, RN04
 - Origem no backlog: CA 25362, US 25363
 
 Ator:
-- Usuário com permissão para visualizar e editar Atas
+- Usuário com perfil "Editor"
 
 Autoria:
 - Thalyson Felicio de Moura
 
 Pré-condições:
-- O ator está autenticado e tem permissão para visualizar e editar Atas.
-- Existe uma Ata com status "Oficializada" exibida na listagem de Atas. [Q01]
+- O ator entrou no sistema com o perfil "Editor".
+- Existe a Ata "Ata CT-25296-02", tipo "Extraordinária", com status
+  "Oficializada".
 
 Dados de teste (fictícios):
-- Ata: "Ata CT-25296-02", tipo "Extraordinária", status "Oficializada".
+- "Ata CT-25296-02", tipo "Extraordinária", status "Oficializada".
 
 Resultados esperados:
-- O status da Ata "Ata CT-25296-02" passa a "Arquivada".
-- O título, a data de criação e o tipo de assembleia não mudam.
-
-Dúvidas registradas (docs/requisitos/RF-25296-arquivamento-exclusao-atas.md):
-- Q01 - Como preparar uma Ata com status "Oficializada".
-- Q03 - Se Atas em outros status também podem ser arquivadas.
-- Q06 - Se há confirmação antes de arquivar.
-- Q09 - Texto da mensagem de sucesso.
+- Mensagem "Ata arquivada com sucesso.".
+- A Ata não aparece na listagem nem no filtro por tipo.
+- Com o filtro de status "Arquivada", a Ata aparece com o mesmo título, a
+  mesma data de criação, o mesmo tipo e o status "Arquivada".
 '''
 
-# 🟢 [FP] - FLUXO PRINCIPAL
+# 🟢 [FP] - FLUXO PRINCIPAL: ARQUIVAR ATA
 # ---------------------------------------------------------------
 
 # O ator acessa a listagem de Atas.
 
-# O sistema exibe a Ata "Ata CT-25296-02" com status "Oficializada".
+# O sistema exibe a Ata "Ata CT-25296-02" com status "Oficializada" e a
+# opção "Arquivar".
 
-# O ator anota o título, a data de criação e o tipo de assembleia
-# exibidos para essa Ata.
+# O ator seleciona "Arquivar". [RN1]
 
-# O ator aciona a opção de arquivar a Ata "Ata CT-25296-02". [RN01] [A1]
+# O sistema altera o status da Ata para "Arquivada" e exibe a mensagem
+# "Ata arquivada com sucesso.". [RN2]
 
-# O sistema altera o status da Ata para "Arquivada". [CA02]
+# O ator verifica que a Ata não aparece mais na listagem. [RN3]
 
-# O ator seleciona o status "Arquivada" no filtro de busca avançada.
+# O ator filtra pelo tipo "Extraordinária".
 
-# O sistema exibe a Ata "Ata CT-25296-02" com status "Arquivada" e com o
-# mesmo título, a mesma data de criação e o mesmo tipo anotados. [RN02]
+# O sistema também não exibe a Ata arquivada. [RN3]
 
 
-# 🟠 [A1] - CONFIRMAÇÃO DO ARQUIVAMENTO
+# 🟠 [A1] - CONSULTAR ATAS ARQUIVADAS
 # ---------------------------------------------------------------
 
-# [Q06] O requisito não define se o sistema pede confirmação antes de
-# arquivar. Se a confirmação for definida, o ator a confirma e o fluxo
-# continua no passo seguinte do [FP]. Nenhum passo de confirmação é
-# presumido neste cenário.
+# O ator escolhe o status "Arquivada" no filtro e seleciona "Filtrar".
+
+# O sistema exibe a Ata "Ata CT-25296-02" com status "Arquivada", com o
+# mesmo título, a mesma data de criação e o mesmo tipo. [RN2][RN4]
 
 
-# 🟣 [RN01] PERMISSÃO PARA ARQUIVAR
+# 🟣 [RN1] SOMENTE ATA OFICIALIZADA PODE SER ARQUIVADA (P)
 # ---------------------------------------------------------------
 
-# Arquivar uma Ata exige permissão para visualizar Atas e para editar Atas.
+# A opção "Arquivar" só aparece para Atas com status "Oficializada"
+# (título da US 25363). Proposta para a Q03.
 
-# 🟣 [RN02] O ARQUIVAMENTO ALTERA SOMENTE O STATUS
+# 🟣 [RN2] O ARQUIVAMENTO ALTERA SOMENTE O STATUS
 # ---------------------------------------------------------------
 
-# Título, data de criação, tipo de assembleia e conteúdo permanecem os
-# mesmos após o arquivamento.
+# Título, data de criação, tipo de assembleia e conteúdo continuam os
+# mesmos.
 
-
-# ❓ [Q09] DÚVIDA - MENSAGEM DE SUCESSO
+# 🟣 [RN3] ATA ARQUIVADA FORA DA LISTAGEM
 # ---------------------------------------------------------------
 
-# O requisito não define se o sistema exibe uma mensagem após o
-# arquivamento nem o seu texto. O resultado esperado se limita à mudança
-# de status.
+# A Ata arquivada não aparece na listagem nem nos filtros por tipo e por
+# período.
+
+# 🟣 [RN4] CONSULTA PELO STATUS "ARQUIVADA"
+# ---------------------------------------------------------------
+
+# Com o status "Arquivada" selecionado, o sistema exibe somente as Atas
+# arquivadas. Proposta para a Q13.
