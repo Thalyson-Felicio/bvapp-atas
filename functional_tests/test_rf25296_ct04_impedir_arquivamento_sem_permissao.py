@@ -29,33 +29,51 @@ Resultados esperados:
 - A Ata continua com status "Oficializada".
 '''
 
-# 🟢 [FP] - FLUXO PRINCIPAL: OPÇÃO DE ARQUIVAR NÃO EXIBIDA
-# ---------------------------------------------------------------
+from selenium.webdriver.common.by import By
 
-# O ator acessa a listagem de Atas.
+from functional_tests.base import LOCATORS, AtasFunctionalTest
 
-# O sistema exibe a Ata "Ata CT-25296-04" com status "Oficializada".
-
-# O ator verifica que não existe a opção "Arquivar" nem as opções de
-# edição. [RN1]
+# A Ata do cenário é a primeira cadastrada no arquivo temporário do teste.
+ARQUIVAR_ATA = "/atas/1/arquivar/"
 
 
-# 🟠 [A1] - ARQUIVAMENTO POR REQUISIÇÃO DIRETA
-# ---------------------------------------------------------------
+class ImpedirArquivamentoSemPermissaoTest(AtasFunctionalTest):
+    """Testes funcionais do cenário CT-25296-04 - Impedir arquivamento sem permissão."""
 
-# Sem usar as telas, o ator envia ao sistema uma requisição de
-# arquivamento da Ata "Ata CT-25296-04".
+    def setUp(self) -> None:
+        super().setUp()
+        # Pré-condição: um Editor cadastra a Ata oficializada e depois o ator
+        # entra no sistema com o perfil "Leitor".
+        self._entrar(nome="Maria Souza", perfil="Editor")
+        self._cadastrar_ata("Ata CT-25296-04", tipo="Ordinária", status="Oficializada")
+        self._entrar(nome="João Lima", perfil="Leitor")
 
-# O sistema recusa a requisição (código 403) e informa
-# "Você não tem permissão para arquivar atas.". [RN1]
+    def test_fp_opcao_arquivar_nao_exibida(self) -> None:
+        """🟢 [FP] - FLUXO PRINCIPAL: O perfil "Leitor" não vê a opção de arquivar."""
+        # O ator acessa a listagem de Atas.
+        self._abrir("listar")
 
-# O ator acessa a listagem e verifica que a Ata continua com status
-# "Oficializada".
+        # O sistema exibe a Ata "Ata CT-25296-04" com status "Oficializada".
+        self.assertIn("Oficializada", self._linha("Ata CT-25296-04").text)
 
+        # O ator verifica que não existe a opção "Arquivar" nem as opções de edição.
+        self.assertNotIn("Arquivar", self._botoes_da_linha("Ata CT-25296-04"))
+        self.assertNotIn("Excluir", self._botoes_da_linha("Ata CT-25296-04"))
+        self.assertEqual(self._linha("Ata CT-25296-04").find_elements(By.LINK_TEXT, "Editar"), [])
+        self.assertEqual(self.driver.find_elements(*LOCATORS["menu_nova"]), [])
 
-# 🟣 [RN1] PERMISSÃO PARA ARQUIVAR
-# ---------------------------------------------------------------
+    def test_a1_arquivamento_por_requisicao_direta(self) -> None:
+        """🟠 [A1] - ARQUIVAMENTO POR REQUISIÇÃO DIRETA: O sistema recusa e o status não muda."""
+        # Sem usar as telas, o ator envia ao sistema uma requisição de arquivamento.
+        codigo, texto = self._requisicao_direta(ARQUIVAR_ATA)
 
-# Arquivar uma Ata exige permissão para visualizar e editar Atas (perfil
-# "Editor"). Para o perfil "Leitor" a opção fica oculta, como na
-# US 25360. Proposta para a Q07.
+        # O sistema recusa a requisição (código 403) e informa
+        # "Você não tem permissão para arquivar atas.".
+        self.assertEqual(codigo, 403)
+        self.assertIn("Você não tem permissão para arquivar atas.", texto)
+
+        # O ator acessa a listagem e verifica que a Ata continua com status "Oficializada".
+        self._abrir("listar")
+        self.assertIn("Oficializada", self._linha("Ata CT-25296-04").text)
+
+    # 🟣 [RN1] PERMISSÃO PARA ARQUIVAR (P) - verificado em [FP] e [A1].
