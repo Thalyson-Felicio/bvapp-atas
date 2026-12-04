@@ -147,6 +147,11 @@ class AtasFunctionalTest(StaticLiveServerTestCase):
     def _botoes_da_linha(self, titulo: str) -> list:
         return [b.text for b in self._linha(titulo).find_elements(By.TAG_NAME, "button")]
 
+    def _arquivar(self, titulo: str) -> None:
+        self._abrir("listar")
+        self._linha(titulo).find_element(By.XPATH, ".//button[.='Arquivar']").click()
+        self._esperar_mensagem("Ata arquivada com sucesso.")
+
     def _filtrar(self, tipo: str = "Todos", data_inicial: str = "", data_final: str = "", status: str = "Ativas") -> None:
         self._select("filtro_tipo", tipo)
         self._fill_text("filtro_data_inicial", data_inicial)
