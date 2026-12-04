@@ -203,3 +203,46 @@ class ViewsArquivarAtaTest(ArquivoTemporarioMixin, SimpleTestCase):
         resposta = self.client.get("/atas/", {"status": "Arquivada"})
 
         self.assertContains(resposta, "Ata 1")
+
+
+# ----------------------------------------------------------------------
+# CT-25296-03 - Impedir exclusão de ata oficializada
+# ----------------------------------------------------------------------
+
+
+class RepositorioImpedirExclusaoTest(ArquivoTemporarioMixin, SimpleTestCase):
+
+    def test_nao_exclui_ata_oficializada(self):
+        repositorio.criar("Ata 1", "Ordinária", "Pauta", "Oficializada")
+
+        self.assertFalse(repositorio.excluir(1))
+        self.assertEqual(repositorio.buscar(1)["status"], "Oficializada")
+
+    def test_nao_exclui_ata_arquivada(self):
+        repositorio.criar("Ata 1", "Ordinária", "Pauta", "Oficializada")
+        repositorio.arquivar(1)
+
+        self.assertFalse(repositorio.excluir(1))
+        self.assertIsNotNone(repositorio.buscar(1))
+
+
+class ViewsImpedirExclusaoTest(ArquivoTemporarioMixin, SimpleTestCase):
+
+    def setUp(self):
+        super().setUp()
+        self.client.post("/entrar/", {"nome": "Maria Souza", "perfil": "Editor"})
+
+    def test_excluir_ata_oficializada_retorna_403(self):
+        repositorio.criar("Ata 1", "Ordinária", "Pauta", "Oficializada")
+
+        resposta = self.client.post("/atas/1/excluir/")
+
+        self.assertContains(resposta, "Atas oficializadas não podem ser excluídas.", status_code=403)
+        self.assertIsNotNone(repositorio.buscar(1))
+
+    def test_listagem_nao_mostra_excluir_para_ata_oficializada(self):
+        repositorio.criar("Ata 1", "Ordinária", "Pauta", "Oficializada")
+
+        resposta = self.client.get("/atas/")
+
+        self.assertNotContains(resposta, "Excluir")
