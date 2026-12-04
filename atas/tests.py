@@ -137,3 +137,69 @@ class ViewsManterAtaTest(ArquivoTemporarioMixin, SimpleTestCase):
 
         self.assertRedirects(resposta, "/atas/", fetch_redirect_response=False)
         self.assertIsNone(repositorio.buscar(1))
+
+
+# ----------------------------------------------------------------------
+# CT-25296-02 - Arquivar ata oficializada
+# ----------------------------------------------------------------------
+
+
+class RepositorioArquivarAtaTest(ArquivoTemporarioMixin, SimpleTestCase):
+
+    def test_arquivar_altera_somente_o_status(self):
+        original = repositorio.criar("Ata 1", "Extraordinária", "Pauta", "Oficializada")
+
+        repositorio.arquivar(1)
+
+        ata = repositorio.buscar(1)
+        self.assertEqual(ata["status"], "Arquivada")
+        for campo in ("titulo", "tipo", "conteudo", "data_criacao"):
+            self.assertEqual(ata[campo], original[campo])
+
+    def test_arquivar_ata_em_rascunho_nao_altera_status(self):
+        repositorio.criar("Ata 1", "Ordinária", "Pauta", "Rascunho")
+
+        self.assertFalse(repositorio.arquivar(1))
+        self.assertEqual(repositorio.buscar(1)["status"], "Rascunho")
+
+    def test_listagem_padrao_nao_mostra_arquivadas(self):
+        repositorio.criar("Ata 1", "Ordinária", "Pauta", "Oficializada")
+        repositorio.criar("Ata 2", "Ordinária", "Pauta", "Oficializada")
+        repositorio.arquivar(1)
+
+        titulos = [a["titulo"] for a in repositorio.listar()]
+
+        self.assertEqual(titulos, ["Ata 2"])
+
+    def test_filtro_arquivada_mostra_somente_arquivadas(self):
+        repositorio.criar("Ata 1", "Ordinária", "Pauta", "Oficializada")
+        repositorio.criar("Ata 2", "Ordinária", "Pauta", "Oficializada")
+        repositorio.arquivar(1)
+
+        titulos = [a["titulo"] for a in repositorio.listar(status="Arquivada")]
+
+        self.assertEqual(titulos, ["Ata 1"])
+
+
+class ViewsArquivarAtaTest(ArquivoTemporarioMixin, SimpleTestCase):
+
+    def setUp(self):
+        super().setUp()
+        self.client.post("/entrar/", {"nome": "Maria Souza", "perfil": "Editor"})
+
+    def test_arquivar_redireciona_com_mensagem(self):
+        repositorio.criar("Ata 1", "Ordinária", "Pauta", "Oficializada")
+
+        resposta = self.client.post("/atas/1/arquivar/", follow=True)
+
+        self.assertRedirects(resposta, "/atas/")
+        self.assertContains(resposta, "Ata arquivada com sucesso.")
+        self.assertEqual(repositorio.buscar(1)["status"], "Arquivada")
+
+    def test_listagem_com_status_arquivada(self):
+        repositorio.criar("Ata 1", "Ordinária", "Pauta", "Oficializada")
+        repositorio.arquivar(1)
+
+        resposta = self.client.get("/atas/", {"status": "Arquivada"})
+
+        self.assertContains(resposta, "Ata 1")
